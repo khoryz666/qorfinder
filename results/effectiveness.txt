@@ -8,7 +8,7 @@ becoming chunks of their own (crates/qf-core/src/chunk/mod.rs). The section "Bef
 furniture fix" at the end compares them with the runs recorded before it.
 
 Test collection: 30 contracts, 17 clause categories, 92 annotated spans (data/testset/), 1613 chunks.
-Chunk length 172.3 tokens on average (median 186, maximum 201), counted with the all-MiniLM-L6-v2
+Chunk length 162.6 tokens on average (median 186, maximum 201), counted with the all-MiniLM-L6-v2
 tokenizer without special tokens over the chunk texts of data/eval-index.
 
 ==============================================================================
