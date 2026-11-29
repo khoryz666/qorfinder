@@ -48,6 +48,12 @@
               # Upstream's test suite already ran on this release; nixpkgs' runs take an hour.
               doCheck = false;
             });
+            # test_brokenpipeerror reads a subprocess exit code that the
+            # sandbox does not always give (CI run 46243222263); the other 955
+            # tests pass on the same derivation.
+            rich = pysuper.rich.overridePythonAttrs (old: {
+              disabledTests = (old.disabledTests or [ ]) ++ [ "test_brokenpipeerror" ];
+            });
           };
         };
 
