@@ -10,6 +10,9 @@ furniture fix" at the end compares them with the runs recorded before it.
 Test collection: 30 contracts, 17 clause categories, 92 annotated spans (data/testset/), 1613 chunks.
 Chunk length 162.6 tokens on average (median 186, maximum 201), counted with the all-MiniLM-L6-v2
 tokenizer without special tokens over the chunk texts of data/eval-index.
+Every annotation of all 510 CUAD contracts is checked against the context text at its position by
+python3 scripts/prepare_cuad.py (after the sha256 check of CUAD_v1.zip), which prints
+  checked 13823 annotations: each matches the text at its position
 
 ==============================================================================
 all-MiniLM-L6-v2-ft-cuad (default): BM25, semantic and hybrid with the fine-tuned MiniLM
