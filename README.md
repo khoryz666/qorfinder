@@ -61,7 +61,7 @@ downloads anything after this. Try the build on any folder:
 ```bash
 ./target/release/qorfinder index ~/contracts
 ./target/release/qorfinder search "can the employee work for a competitor after leaving?"
-./target/release/qorfinder serve   # the browser UI
+./target/release/qorfinder         # the browser UI (serve; no command also serves)
 ```
 
 The examples below write `qorfinder` for `./target/release/qorfinder`, and
@@ -153,7 +153,7 @@ in `models/`; models not fetched are skipped, except the default.
 | `index <folder> [--dry-run]`              | Extract, chunk and embed every PDF, DOCX and TXT file, replacing the previous index. Bad files are skipped with a reason. `--dry-run` prints every chunk with its offsets and page instead. |
 | `search "<query>" [-k 10]`                | Print the top passages with file, page, character range and score.                                                                                                                          |
 | `eval [--timing] [--kappa 5] [--reindex]` | Run the test queries through BM25, semantic search and RRF and write TREC qrels and runs to `results/eval/`; with `--timing`, time every query against `--index-dir` instead.               |
-| `serve [--port 0]`                        | The browser UI on 127.0.0.1 only; every API call needs the random token in the address it opens.                                                                                            |
+| `serve [--port 0]`                        | The browser UI on 127.0.0.1 only; every API call needs the random token in the address it opens. Running with no command does the same, so double-clicking the executable opens it.           |
 
 Global options: `--index-dir` (`QORFINDER_INDEX_DIR`; default
 `qorfinder/index` in the user's local data folder), `--model`
@@ -191,7 +191,8 @@ Pushing a tag `v*` runs `release.yml`: one zip per OS
 with the executable, `models/all-MiniLM-L6-v2-ft-cuad/` and
 `models/all-MiniLM-L6-v2/`, the built UI in `ui/`, the licences and
 `THIRD_PARTY_LICENSES.html`. The executable finds the models and
-UI next to itself, so the unpacked folder runs as it is. The Linux binary is
+UI next to itself, so the unpacked folder runs as it is: double-click
+`qorfinder` (`qorfinder.exe` on Windows) and the browser opens. The Linux binary is
 built outside Nix so that it runs on Ubuntu 24.04 and Linux Mint 22 without
 Nix.
 

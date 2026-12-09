@@ -44,8 +44,9 @@ pub struct Cli {
     #[arg(long, global = true, env = "QORFINDER_MODEL_DIR")]
     model_dir: Option<PathBuf>,
 
+    /// Missing means `serve`, so double-clicking the icon opens the UI.
     #[command(subcommand)]
-    command: Command,
+    command: Option<Command>,
 }
 
 #[derive(Subcommand)]
@@ -111,7 +112,8 @@ enum Command {
         #[command(flatten)]
         chunking: ChunkArgs,
     },
-    /// Open the search page in the browser, served on 127.0.0.1 only
+    /// Open the search page in the browser, served on 127.0.0.1 only; what
+    /// a double-click runs
     Serve {
         /// Port to listen on; 0 picks a free one
         #[arg(long, default_value_t = 0)]
@@ -185,7 +187,15 @@ pub fn run() -> Result<()> {
             .model_dir
             .unwrap_or_else(|| default_model_dir(cli.model)),
     };
-    match cli.command {
+    // No subcommand is how a double-click starts the program.
+    let command = cli.command.unwrap_or(Command::Serve {
+        port: 0,
+        chunking: ChunkArgs {
+            max_tokens: ChunkConfig::default().max_tokens,
+            overlap: ChunkConfig::default().overlap,
+        },
+    });
+    match command {
         Command::Index {
             folder,
             dry_run,
@@ -433,4 +443,26 @@ pub(crate) fn load_tokenizer(model_files: &ModelFiles) -> Result<ModelTokenizer>
                 path.display(),
             )
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A double-click passes no arguments and must still serve the UI.
+    #[test]
+    fn no_subcommand_is_allowed() {
+        assert!(
+            Cli::try_parse_from(["qorfinder"])
+                .unwrap()
+                .command
+                .is_none()
+        );
+        assert!(
+            Cli::try_parse_from(["qorfinder", "--index-dir", "x"])
+                .unwrap()
+                .command
+                .is_none()
+        );
+    }
 }
