@@ -118,7 +118,14 @@
           '';
           pythonImportsCheck = [ "ranx" ];
         };
-        scoringPython = python.withPackages (ps: [ (ranx ps) ps.scipy ]);
+        scoringPackages = ps: [ (ranx ps) ps.scipy ];
+        scoringPython = python.withPackages scoringPackages;
+        # Helix's Python language server, run inside the scoring packages so it
+        # resolves their imports. Kept out of scoringPython so requirements.txt
+        # does not list it.
+        pylsp = pkgs.writeShellScriptBin "pylsp" ''
+          exec ${python.withPackages (ps: scoringPackages ps ++ [ ps.python-lsp-server ])}/bin/pylsp "$@"
+        '';
         referencePython = referenceBase.withPackages (ps: [
           ps.torch
           ps.transformers
@@ -160,6 +167,7 @@
             pkgs.pkg-config
             pkgs.nodejs_24
             scoringPython
+            pylsp
           ];
         };
 
