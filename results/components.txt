@@ -1,0 +1,52 @@
+How the FYP2 components were chosen. Development data only: none of this is a final result.
+
+==============================================================================
+Retrieval components
+measures: MRR@10 and right judgment in the top 5, and speed
+data:     200 Malaysian judgments, 161 issue questions written by the judges, 12,536 passages of 200-900 characters.
+          Judge wrote both question and judgment, so the data favours keyword search.
+          The judgments are not in the repository (no reuse licence stated).
+code:     a separate test program (fastembed 8.1.2, SQLite FTS5, sqlite-vec 0.1.9), not the QorFinder app
+date:     2026-12-26
+machine:  Lenovo ThinkPad E14 Gen 3, AMD Ryzen 7 5700U, 16 GB RAM (dev machine). Not yet measured on the T590.
+
+keyword search (FTS5, Porter stemming)   MRR@10 0.851   top 5 91%
+
+embedding model                  semantic MRR/top5   hybrid MRR/top5   passages/s   ms to encode a query
+all-MiniLM-L6-v2, 8-bit          0.698  84%          0.816  91%        45.3         3.9
+bge-small-en-v1.5, 8-bit         0.767  88%          0.851  92%        22.8         8.4
+snowflake-arctic-embed-s, 8-bit  0.777  89%          0.849  93%        22.5         8.4
+granite-small-r2, 32-bit         0.712  83%          0.808  92%        not valid (another build was running)
+Qwen3-Embedding-0.6B, 8-bit      not measured        not measured      1.0          -
+
+reranker over the top 30 of the bge-small hybrid   MRR@10  top 5   whole search median / p95
+ms-marco-MiniLM-L-6-v2, 8-bit                      0.886   93%      725 /  938 ms
+ettin-reranker-17m-v1, 32-bit                      0.889   94%      599 /  825 ms
+ettin-reranker-32m-v1, 32-bit                      0.883   94%     1449 / 2050 ms
+ettin-reranker-68m-v1, 32-bit                      0.894   93%     3926 / 5379 ms
+gte-reranker-modernbert-base, 32-bit               no result, the run was interrupted
+Qwen3-Reranker-0.6B, 8-bit                         stopped: first 5 queries took 38, 32, 64, 49, 41 s (reranking only)
+
+Qwen ran in llama.cpp 1.1.1 with 8 threads. Its speed is over the first 320 passages. Both runs were stopped for speed,
+so nothing is known about its accuracy here.
+
+is the difference real? paired bootstrap over the 161 queries, 10,000 resamples, seed 2026, bge-small throughout
+(second run the same day, same MRR@10; median search 656 ms for ettin 17m, 874 ms for ms-marco)
+                                      gain in MRR@10   95% interval
+semantic against keyword              -0.084           -0.133 to -0.036
+hybrid against keyword                 0.000           -0.028 to +0.030
+ettin-reranker-17m-v1 against keyword +0.038           +0.010 to +0.067
+ms-marco-MiniLM against keyword       +0.035           +0.005 to +0.067
+ettin-reranker-17m-v1 against hybrid  +0.038           +0.007 to +0.071
+
+==============================================================================
+Text recognition of scanned pages
+measures: character error rate / share of words lost, on pages with known text
+data:     15 pages rendered from text, each in 3 simulated qualities. Not real scans.
+date:     2026-12-26, same machine
+
+engine                      clean           skewed and noisy   poor            s/page
+Tesseract 5.5.3             0.18% / 0.38%   0.27% / 0.65%      0.67% / 2.80%   2.2
+PP-OCRv6 small              0.09% / 0.16%   0.74% / 4.76%      0.26% / 1.03%   5.2
+PP-OCRv6 medium (partial)   0.07% / 0.05%   0.34% / 1.70%      0.19% / 0.41%   25-29 (7-9 pages each, machine busy)
+ocrs 0.14 (CER only)        13.67%          13.02%             17.17%          2.2

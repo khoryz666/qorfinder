@@ -196,6 +196,7 @@ them in.
 | `efficiency.txt` | 510-contract indexing and latency on both machines; per-model latency | Table 4.3 |
 | `timing.csv` | every query's encode, scan and total time per run | Table 4.3 |
 | `system-tests.txt` | release v0.0.0 on the testing machine (T1, T2, T5, T7, T8, T11, T12), its first build's Linux zip, T13, T3 | Table 4.4 |
+| `components.txt` | FYP2 component choice on development data: embedding models, rerankers, OCR engines | FYP2 §6.2.2 |
 
 ### 4.1 The test collection
 
