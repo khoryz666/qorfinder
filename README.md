@@ -16,35 +16,21 @@ your way around, and rerunning every test and measurement recorded in
 flake, so there is nothing else to install:
 
 ```bash
-nix develop               # or `direnv allow` once: Rust, Node.js 24, Python with ranx and scipy
+nix develop               # or `direnv allow` once: Rust, Node.js 24, Tesseract, Python with ranx and scipy
 nix develop .#reference   # only for fine-tuning and reference embeddings: PyTorch, transformers
 ```
 
 **Windows without Nix.** `tools/setup-windows.ps1` installs the MSVC build
-tools, the pinned Rust, Node.js 24, Python 3.14 and Git, and the scoring
-packages into `.venv`:
+tools, the pinned Rust, Node.js 24, Python 3.14 and Git:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\setup-windows.ps1 -WithScoring -Build
+powershell -ExecutionPolicy Bypass -File .\tools\setup-windows.ps1 -Build
 ```
 
 **Elsewhere without Nix**, install the same versions by hand: rustup reads
 `rust-toolchain.toml`, and Node.js 24.19.0 and Python 3.14.7 are the flake's
-versions, which CI and the release workflow pin too. `requirements.txt`
-(scoring) and `requirements-finetune.txt` (fine-tuning) list every Python
-package of the flake's two shells, direct and transitive, at its exact
-version; install them as they are, without resolving anything:
-
-```bash
-python3 -m pip install --no-deps -r requirements.txt
-```
-
-Both files are generated from the flake, and CI fails if they differ from it.
-After changing `flake.nix` or `flake.lock`, regenerate them:
-
-```bash
-nix build .#requirements && cp result/requirements*.txt . && chmod u+w requirements*.txt
-```
+versions, which CI and the release workflow pin too. Scoring and fine-tuning
+run only in the Nix shells.
 
 Then fetch the model and build:
 
@@ -81,9 +67,9 @@ scripts/             Python, one job per script, settings as constants (table be
 data/testset/        the frozen test set: sampled contracts, categories, spans, the 34 queries
 data/fixtures/       hand-made files the T1 system test must skip
 results/             the six curated records (table in section 4)
-tools/               Windows setup without Nix, and the scoring installer it shares with CI
+tools/               Windows setup without Nix
 .github/workflows/   ci.yml (Linux and Windows, same checks), release.yml (zips on a tag), pages.yml (the website)
-flake.nix, rust-toolchain.toml, requirements*.txt, ui/package.json   the pinned environment
+flake.nix, rust-toolchain.toml, ui/package.json   the pinned environment
 .cargo/              links the C runtime statically into the Windows executable
 about.toml, about.hbs   cargo about: accepted licences and the THIRD_PARTY_LICENSES.html template
 licenses/            licence of the bundled model (Apache-2.0)
@@ -109,7 +95,7 @@ records it.
 
 ### 3.1 The check before every commit
 
-The same checks CI runs on Linux and Windows:
+The checks CI runs, on Windows without the scoring self-check:
 
 ```bash
 cargo fmt --all -- --check

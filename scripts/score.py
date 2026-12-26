@@ -25,7 +25,7 @@ import types
 from pathlib import Path
 
 # ranx imports ir_datasets at the top but uses it only in Qrels.from_ir_datasets,
-# which this script never calls; requirements.txt leaves it out.
+# which this script never calls; flake.nix leaves it out.
 sys.modules.setdefault("ir_datasets", types.ModuleType("ir_datasets"))
 from ranx import Qrels, Run, evaluate  # noqa: E402
 from scipy.stats import wilcoxon

@@ -24,10 +24,6 @@
 .PARAMETER WithOptional
     Also install VS Code, GitHub CLI, 7-Zip and SumatraPDF.
 
-.PARAMETER WithScoring
-    Create .venv and install the Python packages that scripts\score.py
-    needs (ranx, scipy, ...).
-
 .PARAMETER Build
     After installing, run "npm ci", "npm run build" in ui\ and
     "cargo build --release". Adds several minutes.
@@ -43,7 +39,7 @@
     powershell -ExecutionPolicy Bypass -File .\tools\setup-windows.ps1
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File .\tools\setup-windows.ps1 -WithScoring -Build
+    powershell -ExecutionPolicy Bypass -File .\tools\setup-windows.ps1 -Build
 
 .NOTES
     ASCII only on purpose: Windows PowerShell 5.1 reads this file correctly.
@@ -51,7 +47,6 @@
 [CmdletBinding()]
 param(
     [switch]$WithOptional,
-    [switch]$WithScoring,
     [switch]$Build,
     [switch]$DryRun,
     [switch]$Elevated,
@@ -211,7 +206,6 @@ function Restart-Elevated {
         '-Elevated'
     )
     if ($WithOptional) { $arguments += '-WithOptional' }
-    if ($WithScoring) { $arguments += '-WithScoring' }
     if ($Build) { $arguments += '-Build' }
     if ($GitName) { $arguments += @('-GitName', ('"{0}"' -f $GitName)) }
     if ($GitEmail) { $arguments += @('-GitEmail', ('"{0}"' -f $GitEmail)) }
@@ -634,44 +628,8 @@ function Install-Optional {
 }
 
 # ---------------------------------------------------------------------------
-# Python scoring / build
+# Build
 # ---------------------------------------------------------------------------
-
-function Install-Scoring {
-    if (-not $script:Python) {
-        $script:Python = Find-Python
-    }
-    if (-not $script:Python) {
-        Write-Warn 'Python was not found; skipping the scoring environment.'
-        return
-    }
-
-    Write-Step 'Creating the Python scoring environment (.venv)'
-    $venv = Join-Path $script:Repo '.venv'
-    $venvPython = Join-Path $venv 'Scripts\python.exe'
-    if ((Test-Path -LiteralPath $venvPython) -and (Get-PythonVersion $venvPython) -ne $script:PythonVersion) {
-        Write-Info ".venv was made with another Python; recreating it with $($script:PythonVersion)"
-        Remove-Item -LiteralPath $venv -Recurse -Force
-    }
-    if (-not (Test-Path -LiteralPath $venvPython)) {
-        Invoke-Process -FilePath $script:Python -Arguments @('-m', 'venv', $venv) -Label 'Create .venv'
-    }
-
-    Invoke-Process -FilePath $venvPython -Arguments @('-m', 'pip', 'install', '--upgrade', 'pip') -Label 'Upgrade pip'
-
-    # Every package of the flake's scoring shell at its version, as CI installs them.
-    $code = Invoke-Process -FilePath $venvPython -Arguments @(
-        '-m', 'pip', 'install', '--no-deps', '-r', (Join-Path $script:Repo 'requirements.txt')
-    ) -Label 'Install the scoring packages (requirements.txt)' -AllowFail
-    if ($code -ne 0) {
-        Write-Fail 'scoring packages were not installed'
-        return
-    }
-
-    Invoke-Process -FilePath $venvPython -Arguments @(
-        (Join-Path $script:Repo 'scripts\score.py')
-    ) -Label 'Run scripts\score.py' -AllowFail
-}
 
 function Build-Repo {
     Write-Step 'Building the UI and the release binary'
@@ -761,9 +719,6 @@ function Show-Plan {
     if ($WithOptional) {
         Write-Info 'VS Code, GitHub CLI, 7-Zip, SumatraPDF'
     }
-    if ($WithScoring) {
-        Write-Info 'Python .venv with ranx/scipy (only needed to re-score results)'
-    }
     if ($Build) {
         Write-Info 'npm ci + npm run build + cargo build --release + fetch the two shipped models'
     }
@@ -804,10 +759,6 @@ try {
 
     if ($WithOptional) {
         Install-Optional
-    }
-
-    if ($WithScoring) {
-        Install-Scoring
     }
 
     if ($Build) {
